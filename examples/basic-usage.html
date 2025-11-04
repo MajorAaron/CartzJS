@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CartzJS - Basic Usage Example</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+    }
+    h1 {
+      color: #333;
+    }
+    .product {
+      border: 1px solid #ddd;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 8px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .cart {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      margin-top: 30px;
+    }
+    .cart-item {
+      padding: 10px 0;
+      border-bottom: 1px solid #ddd;
+    }
+    .cart-total {
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+    .info {
+      background: #e7f3ff;
+      border-left: 4px solid #007bff;
+      padding: 15px;
+      margin: 20px 0;
+    }
+    input {
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      width: 300px;
+      margin-right: 10px;
+    }
+  </style>
+
+  <!-- CartzJS Snippet -->
+  <script>
+  !function(){window.Cartz=window.Cartz||{queue:[]};["init","identify","trackCart","on","off","getCart","clearCart","checkRecovery","registerProvider"].forEach(function(e){window.Cartz[e]=function(){this.queue.push([e,arguments])}});var e=document.createElement("script");e.src="../dist/cartz.min.js",e.async=!0,document.head.appendChild(e)}();
+  </script>
+</head>
+<body>
+  <h1>CartzJS - Basic Usage Example</h1>
+
+  <div class="info">
+    <strong>Instructions:</strong>
+    <ol>
+      <li>Enter your email and identify yourself</li>
+      <li>Add products to cart</li>
+      <li>Wait 15 minutes OR close the tab</li>
+      <li>Check your console for abandonment event</li>
+      <li>In production, you'd receive an email!</li>
+    </ol>
+  </div>
+
+  <div>
+    <h2>Step 1: Identify Yourself</h2>
+    <input type="email" id="userEmail" placeholder="your@email.com" />
+    <button onclick="identifyUser()">Identify</button>
+  </div>
+
+  <h2>Step 2: Shop!</h2>
+
+  <div class="product">
+    <h3>Premium Widget</h3>
+    <p>The best widget money can buy</p>
+    <p><strong>$49.99</strong></p>
+    <button onclick="addToCart('WIDGET-001', 'Premium Widget', 49.99)">Add to Cart</button>
+  </div>
+
+  <div class="product">
+    <h3>Super Gadget</h3>
+    <p>An amazing gadget for your collection</p>
+    <p><strong>$79.99</strong></p>
+    <button onclick="addToCart('GADGET-002', 'Super Gadget', 79.99)">Add to Cart</button>
+  </div>
+
+  <div class="product">
+    <h3>Deluxe Gizmo</h3>
+    <p>The gizmo you've been waiting for</p>
+    <p><strong>$99.99</strong></p>
+    <button onclick="addToCart('GIZMO-003', 'Deluxe Gizmo', 99.99)">Add to Cart</button>
+  </div>
+
+  <div class="cart">
+    <h2>Your Cart</h2>
+    <div id="cartItems">
+      <p>Your cart is empty</p>
+    </div>
+    <div class="cart-total" id="cartTotal"></div>
+    <button onclick="checkout()" style="background: #28a745; margin-top: 15px;">Checkout</button>
+    <button onclick="clearCart()" style="background: #dc3545; margin-top: 15px;">Clear Cart</button>
+  </div>
+
+  <script>
+    // Simple cart state
+    let cart = {
+      items: [],
+      total: 0
+    };
+
+    // Initialize CartzJS
+    Cartz.init({
+      apiKey: 'pk_test_demo',
+      webhookUrl: 'https://webhook.site/your-unique-url', // Replace with your webhook
+      abandonmentTimeoutMinutes: 0.25, // 15 seconds for demo purposes
+      debug: true
+    });
+
+    // Listen to CartzJS events
+    Cartz.on('cart:abandoned', function(data) {
+      console.log('🛒 Cart Abandoned!', data);
+      alert('Cart abandoned! Check console for details.');
+    });
+
+    Cartz.on('cart:added', function(data) {
+      console.log('✓ Item added to cart', data);
+    });
+
+    Cartz.on('provider:sent', function(data) {
+      console.log('📧 Notification sent via ' + data.provider, data);
+    });
+
+    // Check for recovery
+    const recovered = Cartz.checkRecovery();
+    if (recovered) {
+      console.log('🎉 Cart recovered!', recovered);
+      cart.items = recovered.items;
+      cart.total = recovered.total;
+      updateCartDisplay();
+    }
+
+    // Identify user
+    function identifyUser() {
+      const email = document.getElementById('userEmail').value;
+      if (!email) {
+        alert('Please enter your email');
+        return;
+      }
+
+      Cartz.identify(email, {
+        userId: 'user_' + Math.random().toString(36).substr(2, 9),
+        name: 'Demo User'
+      });
+
+      alert('User identified: ' + email);
+      console.log('User identified:', email);
+    }
+
+    // Add to cart
+    function addToCart(sku, name, price) {
+      // Add to local cart
+      const existingItem = cart.items.find(item => item.sku === sku);
+      if (existingItem) {
+        existingItem.quantity++;
+      } else {
+        cart.items.push({
+          sku: sku,
+          name: name,
+          quantity: 1,
+          price: price
+        });
+      }
+
+      // Calculate total
+      cart.total = cart.items.reduce((sum, item) => sum + (item.quantity * item.price), 0);
+
+      // Update display
+      updateCartDisplay();
+
+      // Track with CartzJS
+      Cartz.trackCart({
+        items: cart.items,
+        total: cart.total,
+        currency: 'USD',
+        metadata: {
+          source: 'demo'
+        }
+      });
+
+      console.log('Cart updated:', cart);
+    }
+
+    // Update cart display
+    function updateCartDisplay() {
+      const cartItemsDiv = document.getElementById('cartItems');
+      const cartTotalDiv = document.getElementById('cartTotal');
+
+      if (cart.items.length === 0) {
+        cartItemsDiv.innerHTML = '<p>Your cart is empty</p>';
+        cartTotalDiv.innerHTML = '';
+        return;
+      }
+
+      cartItemsDiv.innerHTML = cart.items.map(item =>
+        `<div class="cart-item">
+          <strong>${item.name}</strong><br>
+          Quantity: ${item.quantity} × $${item.price.toFixed(2)} = $${(item.quantity * item.price).toFixed(2)}
+        </div>`
+      ).join('');
+
+      cartTotalDiv.innerHTML = `Total: $${cart.total.toFixed(2)}`;
+    }
+
+    // Checkout
+    function checkout() {
+      if (cart.items.length === 0) {
+        alert('Your cart is empty!');
+        return;
+      }
+
+      alert('Checkout successful! Cart will be cleared.');
+
+      // Clear cart
+      cart = { items: [], total: 0 };
+      updateCartDisplay();
+
+      // Clear CartzJS cart
+      Cartz.clearCart();
+
+      console.log('Checkout complete, cart cleared');
+    }
+
+    // Clear cart
+    function clearCart() {
+      if (confirm('Are you sure you want to clear your cart?')) {
+        cart = { items: [], total: 0 };
+        updateCartDisplay();
+        Cartz.clearCart();
+        console.log('Cart cleared');
+      }
+    }
+  </script>
+</body>
+</html>

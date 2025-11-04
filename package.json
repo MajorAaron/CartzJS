@@ -1,0 +1,39 @@
+{
+  "name": "cartzjs",
+  "version": "1.0.0",
+  "description": "Simple, flexible abandoned cart and booking JavaScript library",
+  "type": "module",
+  "main": "dist/cartz.js",
+  "module": "dist/cartz.esm.js",
+  "browser": "dist/cartz.min.js",
+  "types": "dist/cartz.d.ts",
+  "scripts": {
+    "build": "rollup -c",
+    "dev": "rollup -c -w",
+    "test": "jest",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "abandoned-cart",
+    "cart-recovery",
+    "booking",
+    "email",
+    "webhook",
+    "sendgrid",
+    "mailgun"
+  ],
+  "author": "Aaron Major",
+  "license": "MIT",
+  "devDependencies": {
+    "@rollup/plugin-babel": "^6.0.4",
+    "@rollup/plugin-node-resolve": "^15.2.3",
+    "@rollup/plugin-terser": "^0.4.4",
+    "rollup": "^4.9.0",
+    "@babel/core": "^7.23.7",
+    "@babel/preset-env": "^7.23.7"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ]
+}
